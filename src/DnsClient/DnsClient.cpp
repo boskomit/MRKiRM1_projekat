@@ -31,6 +31,7 @@ void DnsClient::OnResolve()
     if (!ReadQuery(Current))
         return;
     Current.Id = ++LastId;
+    Current.Peer = LocalServer;
     SetState(WaitingForReply);
     StartTimer(ReplyTimer);
     SendQuery(ChannelId, DnsEvent::SendDatagram, Current);
@@ -40,10 +41,11 @@ void DnsClient::OnReply()
 {
     DnsQuery reply;
     // Zakašnjeli odgovor ne smije zaustaviti tajmer tekućeg upita.
-    if (!ReadQuery(reply) || reply.Id != Current.Id ||
+    if (!ReadQuery(reply) || !(reply.Peer == LocalServer) || reply.Id != Current.Id ||
         std::strcmp(reply.Name, Current.Name) != 0)
         return;
-    if (reply.Result != DnsResult::Found && reply.Result != DnsResult::NameNotFound)
+    if (reply.Result != DnsResult::Found && reply.Result != DnsResult::NameNotFound &&
+        reply.Result != DnsResult::Timeout)
         return;
 
     StopTimer(ReplyTimer);
@@ -63,4 +65,3 @@ void DnsClient::Finish(DnsResult result)
     SetState(Ready);
     SendQuery(UserId, DnsEvent::ShowResult, Current);
 }
-    

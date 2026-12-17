@@ -2,11 +2,26 @@
 
 Projekat iz predmeta Međuračunarske komunikacije i računarske mreže 1.
 
-**Faza 3** — Klijent obrađuje upite kroz FSM kernel i koristi tajmer za čekanje odgovora. [DemoChannel](src/DnsClient/DemoChannel.cpp) simulira odgovore u istom procesu. Serveri još ne primaju upite preko UDP-a.
+**Faza 4** — Lokalna i korijenska instanca [DnsServer](src/DnsServer/DnsServer.cpp) obrađuju upite kroz FSM kernel. Demonstracija koristi tabele iz `src/Config` i simulira transport unutar jednog procesa. UDP soketi još nisu uključeni.
 
-## Pokretanje treće faze
+## Provjera oba servera
 
 Otvori [DnsSimulation.sln](src/DnsSimulation.sln) i izaberi **Debug | x86** (MSVC v145, Windows SDK 10.0). Nakon **Build Solution** iz korijena repozitorijuma pokreni u PowerShellu
+
+```powershell
+.\src\Debug\DnsServer.exe --demo
+.\src\Tests\DnsServerTests.ps1 Debug
+```
+
+[ServerDemo](src/DnsServer/ServerDemo.cpp) pokreće oba automata i zadržava odgovore korijena dok lokalni server obrađuje nove upite. Potom ih isporučuje obrnutim redoslijedom. Oznaka `Forward` prikazuje ID dodijeljen prema korijenu. Oznaka `Client` prikazuje port klijenta i originalni ID.
+
+Sa podrazumijevanim tabelama prvi upit za `mail.test` ide korijenu, a drugi dobija odgovor iz lokalnog keša. Oba upita za `unknown.test` idu korijenu. Za prvi `timeout.test` probni kanal podmeće pogrešan izvor, ime i ID. Lokalni server ih odbacuje i poslije približno dvije sekunde vraća `Timeout`. Zakašnjeli odgovor ne ulazi u keš.
+
+Automatski test očekuje sadržaj tabela iz repozitorijuma. Za Release build zamijeni `Debug` sa `Release`. Argument `--demo` možeš unijeti i u **Project Properties → Debugging → Command Arguments** za DnsServer.
+
+## Zasebna provjera klijenta
+
+Klijent i dalje koristi [DemoChannel](src/DnsClient/DemoChannel.cpp) sa unaprijed zadatim odgovorima.
 
 ```powershell
 .\src\Debug\DnsClient.exe --auto

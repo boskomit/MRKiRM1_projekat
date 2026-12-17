@@ -27,6 +27,8 @@
     <ClCompile Include="DnsServer.cpp" />
     <ClInclude Include="DnsServer.h" />
     <ClCompile Include="DnsTable.cpp" />
+    <ClCompile Include="ServerDemo.cpp" />
+    <ClInclude Include="ServerDemo.h" />
     <ClInclude Include="DnsTable.h" />
     <None Include="..\Config\LocalDns.txt" />
     <None Include="..\Config\RootDns.txt" />

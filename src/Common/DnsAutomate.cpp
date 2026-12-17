@@ -31,11 +31,11 @@ void DnsAutomate::OnStart(DnsEvent event, PROC_FUN_PTR handler)
     InitEventProc(Starting, static_cast<uint16>(event), handler);
 }
 
-void DnsAutomate::SendSignal(AutomateId target, DnsEvent event)
+void DnsAutomate::SendSignal(AutomateId target, DnsEvent event, uint32 instance)
 {
     PrepareNewMessage(0, static_cast<uint16>(event));
     SetMsgToAutomate(target);
-    SetMsgObjectNumberTo(0);
+    SetMsgObjectNumberTo(instance);
     SendMessage(GetMbxId());
 }
 
@@ -46,11 +46,11 @@ bool DnsAutomate::IsReady()
 
 constexpr uint16 QueryParam = 1;
 
-void DnsAutomate::SendQuery(AutomateId target, DnsEvent event, DnsQuery query)
+void DnsAutomate::SendQuery(AutomateId target, DnsEvent event, DnsQuery query, uint32 instance)
 {
     PrepareNewMessage(sizeof(query) + 8, static_cast<uint16>(event));
     SetMsgToAutomate(target);
-    SetMsgObjectNumberTo(0);
+    SetMsgObjectNumberTo(instance);
     AddParam(QueryParam, sizeof(query), reinterpret_cast<uint8*>(&query));
     SendMessage(GetMbxId());
 }
@@ -65,12 +65,17 @@ bool DnsAutomate::ReadQuery(DnsQuery& query)
     return memchr(query.Name, '\0', sizeof(query.Name)) != nullptr;
 }
 
-int RunStartup(FSMSystem& system, DnsAutomate& protocol, UdpChannel& channel, DnsAutomate* user)
+void InitDnsKernel(FSMSystem& system)
 {
     uint32 counts[] = { 50, 50, 50, 10 };
     uint32 lengths[] = { 128, 256, 512, 1024 };
     LogAutomateNew::SysClearLogFlag();
     system.InitKernel(4, counts, lengths, 0, Timer100ms);
+}
+
+int RunStartup(FSMSystem& system, DnsAutomate& protocol, UdpChannel& channel, DnsAutomate* user)
+{
+    InitDnsKernel(system);
     system.Add(&protocol, ProtocolId, 1);
     system.Add(&channel, ChannelId, 1);
     if (user)
