@@ -16,7 +16,7 @@ void DnsClient::Initialize()
         static_cast<PROC_FUN_PTR>(&DnsClient::OnReply));
     InitEventProc(WaitingForReply, static_cast<uint16>(DnsEvent::QueryTimeout),
         static_cast<PROC_FUN_PTR>(&DnsClient::OnTimeout));
-    InitTimerBlock(ReplyTimer, 3, static_cast<uint16>(DnsEvent::QueryTimeout));
+    InitTimerBlock(ReplyTimer, ReplySeconds, static_cast<uint16>(DnsEvent::QueryTimeout));
 }
 
 void DnsClient::OnChannelReady()

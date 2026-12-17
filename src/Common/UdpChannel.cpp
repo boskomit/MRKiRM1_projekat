@@ -121,7 +121,7 @@ void UdpChannel::ReceiveLoop()
             continue;
         query.Peer = { ntohl(source.sin_addr.s_addr), ntohs(source.sin_port) };
         // Ograniči broj datagrama koji čekaju obradu dok klijent čita unos.
-        if (Queued < 16 && Running)
+        if (Queued < MaxQueued && Running)
         {
             ++Queued;
             PostEvent(DnsEvent::SocketInput, &query);
@@ -166,6 +166,9 @@ void UdpChannel::OnSend()
 void UdpChannel::RequestStop()
 {
     Running = false;
+    // Posljednja poruka za gašenje mora stići poslije prijemne niti.
+    if (Receiver.joinable())
+        Receiver.join();
     PostEvent(DnsEvent::StopChannel);
 }
 

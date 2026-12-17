@@ -20,6 +20,7 @@
     <ClCompile Include="..\Common\DnsAutomate.cpp" />
     <ClCompile Include="..\Common\UdpChannel.cpp" />
     <ClCompile Include="..\Common\DnsPacket.cpp" />
+    <ClCompile Include="..\Common\DnsMessages.cpp" />
     <ClInclude Include="..\Common\DnsPacket.h" />
     <ClInclude Include="..\Common\DnsAutomate.h" />
     <ClInclude Include="..\Common\UdpChannel.h" />

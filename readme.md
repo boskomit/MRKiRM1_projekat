@@ -2,7 +2,7 @@
 
 Projekat iz predmeta Međuračunarske komunikacije i računarske mreže 1.
 
-**Faza 5** — Klijenti, lokalni server i korijenski server komuniciraju preko UDP-a na istom računaru. Koriste vlastiti format poruka za simulaciju DNS-a. Za upite koristi priloženi klijent.
+**Faza 6** — Klijenti, lokalni server i korijenski server komuniciraju preko UDP-a na istom računaru. Koriste vlastiti format poruka za simulaciju DNS-a. Za upite koristi priloženi klijent.
 
 ## Pokretanje preko UDP-a
 
@@ -86,14 +86,32 @@ Svaki red sadrži ime i IPv4 adresu razdvojene razmakom ili tabulatorom, na prim
 
 [DnsTable](src/DnsServer/DnsTable.cpp) čuva adrese kao 32-bitne brojeve. Metoda `Store` dodaje ili ažurira zapis samo u memoriji. [Test](src/Tests/DnsTableTests.cpp) simulira prenos odgovora iz korijenske u lokalnu tabelu bez mreže.
 
-Za pokretanje testa otvori Developer PowerShell for Visual Studio u korijenu repozitorijuma nakon Debug builda i izvrši
+## Testiranje
+
+[DnsSimulation.sln](src/DnsSimulation.sln) sadrži projekte `DnsClient`, `DnsServer` i `DnsTests`. Za kompletan test izaberi **Build Solution** za obje konfiguracije (Debug i Release, x86). Zatvori ručno pokrenute servere kako bi portovi 5300 i 5400 bili slobodni. Skripte očekuju početne zapise u `src/Config`.
+
+U korijenu repozitorijuma pokreni [RunTests.ps1](src/Tests/RunTests.ps1) pomoću PowerShella 7. Za jednu konfiguraciju zamijeni `All` sa `Debug` ili `Release`.
 
 ```powershell
-Push-Location src/Debug
-cl.exe /nologo /EHsc ../Tests/DnsTableTests.cpp ../DnsServer/DnsTable.cpp ws2_32.lib /Fe:DnsTableTests.exe
-if ($LASTEXITCODE -eq 0) { .\DnsTableTests.exe }
-Pop-Location
+pwsh -NoProfile -File .\src\Tests\RunTests.ps1 All
 ```
+
+| Provjera | Šta se automatski provjerava |
+|---|---|
+| [DnsTests](src/Tests/DnsTests.cpp) | Učitavanje i izmjena tabela, format paketa, ispravna stanja klijenta i usmjeravanje poruka |
+| [DnsClientTests](src/Tests/DnsClientTests.ps1) | Ručni i automatski unos, pogrešan ID i istek tajmera |
+| [DnsServerTests](src/Tests/DnsServerTests.ps1) | Prosljeđivanje, obrnuti redoslijed odgovora, keširanje i zakašnjeli odgovor |
+| [UdpTests](src/Tests/UdpTests.ps1) | Zasebni procesi, 12 klijenata, 128 aktivnih zahtjeva, prekoračenje kapaciteta, isticanje rokova, nedostupni serveri i ponovni start |
+
+### Klijentski automat korak po korak
+
+```powershell
+.\src\Debug\DnsTests.exe --step
+```
+
+Testovi tabele i paketa najprije se izvršavaju automatski. Zatim svaki pritisak na Enter pokreće obradu jedne od sedam poruka kroz `Process()`. Dvije instance testnog automata `MessageFactory` zamjenjuju korisnika i kanal. Poslije pogrešnog ID-a klijent ostaje u `WaitingForReply`, a nakon ispravnog odgovora prelazi u `Ready`. Testni klijent ima rok od jednog sata radi pauza između koraka. U redovnom programu rok ostaje tri sekunde.
+
+Bez opcije `--step` test se izvršava automatski. Neuspjela provjera prijavljuje grešku i vraća izlazni kod različit od nule, uključujući u Release konfiguraciji.
 
 ## Cilj simulacije
 

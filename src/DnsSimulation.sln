@@ -6,12 +6,18 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "DnsClient", "DnsClient\DnsC
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "DnsServer", "DnsServer\DnsServer.vcxproj", "{34D39344-B235-4591-A70E-531AD1AD0A29}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "DnsTests", "Tests\DnsTests.vcxproj", "{3C89A127-F664-43B1-92FC-AC2194182F69}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x86 = Debug|x86
 		Release|x86 = Release|x86
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3C89A127-F664-43B1-92FC-AC2194182F69}.Debug|x86.ActiveCfg = Debug|Win32
+		{3C89A127-F664-43B1-92FC-AC2194182F69}.Debug|x86.Build.0 = Debug|Win32
+		{3C89A127-F664-43B1-92FC-AC2194182F69}.Release|x86.ActiveCfg = Release|Win32
+		{3C89A127-F664-43B1-92FC-AC2194182F69}.Release|x86.Build.0 = Release|Win32
 		{3EA954D8-619D-44B5-9FAD-A6536BA93719}.Debug|x86.ActiveCfg = Debug|Win32
 		{3EA954D8-619D-44B5-9FAD-A6536BA93719}.Debug|x86.Build.0 = Debug|Win32
 		{3EA954D8-619D-44B5-9FAD-A6536BA93719}.Release|x86.ActiveCfg = Release|Win32

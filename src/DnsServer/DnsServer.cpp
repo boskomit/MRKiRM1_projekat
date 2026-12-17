@@ -86,7 +86,7 @@ void DnsServer::OnDatagram()
 
 void DnsServer::Forward(DnsQuery query)
 {
-    if (Pending.size() >= 128)
+    if (Pending.size() >= MaxPending)
     {
         Reply(query, DnsResult::Timeout);
         return;

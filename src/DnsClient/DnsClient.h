@@ -6,6 +6,7 @@ class DnsClient : public DnsAutomate
 public:
     DnsClient();
     void Initialize() override;
+    bool IsWaiting() { return GetState() == WaitingForReply; }
 
 private:
     enum : uint8 { WaitingForReply = Ready + 1 };

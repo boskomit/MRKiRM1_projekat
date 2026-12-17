@@ -46,13 +46,6 @@ void UserAuto::OnResult()
 {
     DnsQuery query;
     if (ReadQuery(query))
-    {
-        std::printf("[%u] %s -> ", query.Id, query.Name);
-        const auto ip = query.Address;
-        if (query.Result == DnsResult::Found)
-            std::printf("%u.%u.%u.%u\n", ip >> 24, (ip >> 16) & 255, (ip >> 8) & 255, ip & 255);
-        else
-            std::puts(query.Result == DnsResult::Timeout ? "Timeout" : "NameNotFound");
-    }
+        PrintResult(query);
     System.StopSystem();
 }

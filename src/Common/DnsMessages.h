@@ -39,6 +39,9 @@ struct Endpoint
 
 constexpr Endpoint LocalServer{ 0x7F000001, 5300 };
 constexpr Endpoint RootServer{ 0x7F000001, 5400 };
+constexpr unsigned MaxPending = 128;
+constexpr unsigned MaxQueued = 16;
+constexpr unsigned ReplySeconds = 3;
 
 // Interni parametar kernela. Mrežni format se definiše odvojeno.
 struct DnsQuery
@@ -50,3 +53,5 @@ struct DnsQuery
     // Na prijemu označava pošiljaoca, a pri slanju odredište.
     Endpoint Peer{};
 };
+
+void PrintResult(const DnsQuery& query);

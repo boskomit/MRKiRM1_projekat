@@ -54,12 +54,8 @@ namespace
 
     void PrintReply(const DnsQuery& reply)
     {
-        std::printf("Client %u [%u] %s -> ", reply.Peer.Port, reply.Id, reply.Name);
-        auto ip = reply.Address;
-        if (reply.Result == DnsResult::Found)
-            std::printf("%u.%u.%u.%u\n", ip >> 24, (ip >> 16) & 255, (ip >> 8) & 255, ip & 255);
-        else
-            std::puts(reply.Result == DnsResult::Timeout ? "Timeout" : "NameNotFound");
+        std::printf("Client %u ", reply.Peer.Port);
+        PrintResult(reply);
     }
 
     DnsQuery Ask(ServerChannel& channel, uint16 port, uint32 id, const char* name)
