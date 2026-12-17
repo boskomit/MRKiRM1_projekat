@@ -22,5 +22,6 @@
     <ClInclude Include="..\Common\DnsAutomate.h" />
     <ClInclude Include="..\Common\UdpChannel.h" />
     <ClInclude Include="..\Common\DnsMessages.h" />
+    <ClInclude Include="..\Common\DnsName.h" />
   </ItemGroup>
 </Project>

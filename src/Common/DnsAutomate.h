@@ -14,6 +14,8 @@ public:
 protected:
     enum State : uint8 { Starting, Ready };
     void SendSignal(AutomateId target, DnsEvent event);
+    void SendQuery(AutomateId target, DnsEvent event, DnsQuery query);
+    bool ReadQuery(DnsQuery& query);
     void OnStart(DnsEvent event, PROC_FUN_PTR handler);
 
 private:
@@ -23,5 +25,6 @@ private:
     void SetDefaultFSMData() override;
 };
 
-int RunStartup(FSMSystem& system, DnsAutomate& protocol,
+class UdpChannel;
+int RunStartup(FSMSystem& system, DnsAutomate& protocol, UdpChannel& channel,
     DnsAutomate* user = nullptr);

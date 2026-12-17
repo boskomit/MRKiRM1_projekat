@@ -2,19 +2,31 @@
 
 Projekat iz predmeta Međuračunarske komunikacije i računarske mreže 1.
 
-**Faza 2** — Server prije pokretanja automata učitava tabelu za odabranu ulogu. Klijent i server zatim provjeravaju početne poruke kroz kernel. UDP komunikacija i razrješavanje klijentskih upita slijede u narednim fazama.
+**Faza 3** — Klijent obrađuje upite kroz FSM kernel i koristi tajmer za čekanje odgovora. [DemoChannel](src/DnsClient/DemoChannel.cpp) simulira odgovore u istom procesu. Serveri još ne primaju upite preko UDP-a.
 
-## Pokretanje druge faze
+## Pokretanje treće faze
 
 Otvori [DnsSimulation.sln](src/DnsSimulation.sln) i izaberi **Debug | x86** (MSVC v145, Windows SDK 10.0). Nakon **Build Solution** iz korijena repozitorijuma pokreni u PowerShellu
 
 ```powershell
-.\src\Debug\DnsServer.exe local
-.\src\Debug\DnsServer.exe root
+.\src\Debug\DnsClient.exe --auto
+.\src\Debug\DnsClient.exe --auto portal.test mail.test unknown.test
 .\src\Debug\DnsClient.exe
 ```
 
-Svaki proces se sam završava poslije provjere. Izlazni kod 0 označava da su svi njegovi automati prešli u stanje `Ready`. Server za izostavljenu ili nepoznatu ulogu vraća kod 2. Za pokretanje servera kroz Visual Studio unesi `local` ili `root` u **Project Properties → Debugging → Command Arguments**.
+Bez argumenata klijent čita po jedno ime iz konzole do komande `exit` ili kraja ulaza. Opcija `--auto` izvršava zadatu listu ili četiri ugrađena primjera. Sljedeći upit se šalje nakon prethodnog rezultata. U Visual Studiju argumente unesi u **Project Properties → Debugging → Command Arguments**.
+
+| Unos | Simulirano ponašanje |
+|---|---|
+| `portal.test`, `mail.test` | Adrese 192.0.2.10 i 198.51.100.10 |
+| `timeout.test` | Izostaje odgovor, tajmer ističe nakon približno tri sekunde |
+| `stale.test` | Odgovor s pogrešnim ID-om se odbacuje, zatim ističe tajmer |
+| Drugo ispravno ime | `NameNotFound` |
+| Neispravno ime | `Invalid name` bez slanja upita |
+
+Klijentski primjeri rade bez pokrenutih servera i nezavisno od sadržaja konfiguracionih fajlova. Pokreni `.\src\Tests\DnsClientTests.ps1 Debug` ili `.\src\Tests\DnsClientTests.ps1 Release` poslije odgovarajućeg builda za provjeru oba režima.
+
+Za odvojenu provjeru učitavanja tabela pokreni `.\src\Debug\DnsServer.exe local` i `.\src\Debug\DnsServer.exe root`. Server završava rad nakon inicijalizacije. Za nepoznatu ili izostavljenu ulogu vraća kod 2.
 
 - [UdpChannel](src/Common/UdpChannel.cpp) prima `StartChannel` i šalje `ChannelReady` protokolskom automatu. U ovoj fazi spremnost se odnosi samo na rad unutar kernela.
 - [DnsClient](src/DnsClient/DnsClient.cpp) zatim šalje `ClientReady` automatu [UserAuto](src/DnsClient/UserAuto.cpp).

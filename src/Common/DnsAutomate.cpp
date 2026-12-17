@@ -44,13 +44,33 @@ bool DnsAutomate::IsReady()
     return GetState() == Ready;
 }
 
-int RunStartup(FSMSystem& system, DnsAutomate& protocol, DnsAutomate* user)
+constexpr uint16 QueryParam = 1;
+
+void DnsAutomate::SendQuery(AutomateId target, DnsEvent event, DnsQuery query)
 {
-    UdpChannel channel;
+    PrepareNewMessage(sizeof(query) + 8, static_cast<uint16>(event));
+    SetMsgToAutomate(target);
+    SetMsgObjectNumberTo(0);
+    AddParam(QueryParam, sizeof(query), reinterpret_cast<uint8*>(&query));
+    SendMessage(GetMbxId());
+}
+
+bool DnsAutomate::ReadQuery(DnsQuery& query)
+{
+    uint32 length = 0;
+    uint8* data = GetParam(QueryParam, length);
+    if (!data || length != sizeof(query))
+        return false;
+    memcpy(&query, data, sizeof(query));
+    return memchr(query.Name, '\0', sizeof(query.Name)) != nullptr;
+}
+
+int RunStartup(FSMSystem& system, DnsAutomate& protocol, UdpChannel& channel, DnsAutomate* user)
+{
     uint32 counts[] = { 50, 50, 50, 10 };
     uint32 lengths[] = { 128, 256, 512, 1024 };
     LogAutomateNew::SysClearLogFlag();
-    system.InitKernel(4, counts, lengths);
+    system.InitKernel(4, counts, lengths, 0, Timer100ms);
     system.Add(&protocol, ProtocolId, 1);
     system.Add(&channel, ChannelId, 1);
     if (user)

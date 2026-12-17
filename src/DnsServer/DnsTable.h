@@ -17,5 +17,4 @@ public:
 
 private:
     std::unordered_map<std::string, Address> Entries;
-    static bool Normalize(std::string& name);
 };

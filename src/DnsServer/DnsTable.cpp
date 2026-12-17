@@ -1,40 +1,8 @@
+#include "../Common/DnsName.h"
 #include "DnsTable.h"
 #include <sstream>
 #include <winsock2.h>
 #include <ws2tcpip.h>
-
-bool DnsTable::Normalize(std::string& name)
-{
-    // Završna tačka i veličina slova ne mijenjaju identitet imena.
-    if (!name.empty() && name.back() == '.')
-        name.pop_back();
-    if (name.empty() || name.size() > 253)
-        return false;
-
-    unsigned length = 0;
-    bool hyphen = false;
-    for (char& ch : name)
-    {
-        if (ch == '.')
-        {
-            if (!length || hyphen)
-                return false;
-            length = 0;
-            continue;
-        }
-
-        if (ch >= 'A' && ch <= 'Z')
-            ch += 'a' - 'A';
-        hyphen = ch == '-';
-        if (hyphen && !length)
-            return false;
-        if (!hyphen && !(ch >= 'a' && ch <= 'z') && !(ch >= '0' && ch <= '9'))
-            return false;
-        if (++length > 63)
-            return false;
-    }
-    return length && !hyphen;
-}
 
 bool DnsTable::Load(std::istream& input, std::string& error)
 {
@@ -56,7 +24,7 @@ bool DnsTable::Load(std::istream& input, std::string& error)
 
         IN_ADDR binary{};
         const std::string prefix = "Line " + std::to_string(number) + ": ";
-        if (!(row >> ip) || (row >> extra) || !Normalize(name))
+        if (!(row >> ip) || (row >> extra) || !NormalizeName(name))
             error = prefix + "expected a valid name and one IPv4 address";
         else if (ip.find('\0') != std::string::npos || InetPtonA(AF_INET, ip.c_str(), &binary) != 1)
             error = prefix + "invalid IPv4 address";
@@ -79,7 +47,7 @@ bool DnsTable::Load(std::istream& input, std::string& error)
 bool DnsTable::Find(const std::string& name, Address& address) const
 {
     std::string key = name;
-    if (!Normalize(key))
+    if (!NormalizeName(key))
         return false;
     auto entry = Entries.find(key);
     if (entry == Entries.end())
@@ -91,7 +59,7 @@ bool DnsTable::Find(const std::string& name, Address& address) const
 bool DnsTable::Store(const std::string& name, Address address)
 {
     std::string key = name;
-    if (!Normalize(key))
+    if (!NormalizeName(key))
         return false;
     Entries[key] = address;
     return true;

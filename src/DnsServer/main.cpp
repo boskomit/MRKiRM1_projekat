@@ -1,4 +1,5 @@
 #include "DnsServer.h"
+#include "UdpChannel.h"
 #include <cstdio>
 #include <cstring>
 
@@ -15,5 +16,6 @@ int main(int argc, char* argv[])
     DnsServer server(system, role);
     if (!server.LoadTable())
         return 3;
-    return RunStartup(system, server);
+    UdpChannel channel;
+    return RunStartup(system, server, channel);
 }

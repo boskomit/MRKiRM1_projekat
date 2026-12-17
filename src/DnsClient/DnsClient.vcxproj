@@ -24,6 +24,8 @@
   <Import Project="..\Common\Dns.props" />
   <ItemGroup>
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="DemoChannel.cpp" />
+    <ClInclude Include="DemoChannel.h" />
     <ClCompile Include="DnsClient.cpp" />
     <ClInclude Include="DnsClient.h" />
     <ClCompile Include="UserAuto.cpp" />
