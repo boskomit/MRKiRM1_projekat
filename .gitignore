@@ -1,1 +1,27 @@
-src/.vs
+# Visual Studio – lokalna podešavanja i indeks koda
+.vs/
+*.suo
+*.user
+*.VC.db
+*.VC.opendb
+ipch/
+
+# Izlazni i privremeni fajlovi MSBuild-a
+/src/Debug/
+/src/Release/
+/src/x64/
+/src/x86/
+*.obj
+*.pdb
+*.idb
+*.ilk
+*.tlog
+*.plg
+*.lastbuildstate
+
+# Dnevnik jezgra
+log.log
+
+# Privremene kopije otvorenih Word dokumenata
+~$*.doc
+~$*.docx
