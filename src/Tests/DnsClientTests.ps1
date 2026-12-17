@@ -12,7 +12,7 @@ function Test-ClientOutput($OutputLines, $Expected) {
     }
 }
 
-$batch = & $client --auto
+$batch = & $client --demo --auto
 if ($LASTEXITCODE -ne 0) { throw "Automatic mode failed" }
 Test-ClientOutput $batch @(
     '[1] portal.test -> 192.0.2.10'
@@ -21,7 +21,7 @@ Test-ClientOutput $batch @(
     '[4] timeout.test -> Timeout'
 )
 
-$manual = 'bad..test','PORTAL.Test.','stale.test','mail.test','exit' | & $client
+$manual = 'bad..test','PORTAL.Test.','stale.test','mail.test','exit' | & $client --demo
 if ($LASTEXITCODE -ne 0) { throw "Manual mode failed" }
 Test-ClientOutput $manual @(
     'Invalid name'

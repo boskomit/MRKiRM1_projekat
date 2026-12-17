@@ -73,6 +73,7 @@ void DnsServer::OnDatagram()
     std::string name = query.Name;
     if (!NormalizeName(name))
         return;
+    std::printf("Query [%u] %s from port %u\n", query.Id, name.c_str(), query.Peer.Port);
     std::memcpy(query.Name, name.c_str(), name.size() + 1);
     DnsTable::Address address;
     if (Table.Find(name, address))
@@ -85,6 +86,11 @@ void DnsServer::OnDatagram()
 
 void DnsServer::Forward(DnsQuery query)
 {
+    if (Pending.size() >= 128)
+    {
+        Reply(query, DnsResult::Timeout);
+        return;
+    }
     // Različiti klijenti mogu koristiti isti ID. Prema korijenu dodjeljujemo svoj.
     do
     {
@@ -97,6 +103,7 @@ void DnsServer::Forward(DnsQuery query)
     query.Id = NextId;
     query.Peer = RootServer;
     query.Address = 0;
+    std::printf("To root [%u] %s\n", query.Id, query.Name);
     SendQuery(ChannelId, DnsEvent::SendDatagram, query);
 }
 
@@ -114,8 +121,8 @@ void DnsServer::OnRootReply(const DnsQuery& reply)
         Pending.erase(entry);
         return;
     }
-    if (reply.Result == DnsResult::Found)
-        Table.Store(reply.Name, reply.Address);
+    if (reply.Result == DnsResult::Found && Table.Store(reply.Name, reply.Address))
+        std::printf("Cached %s\n", reply.Name);
     Reply(entry->second.Original, reply.Result, reply.Address);
     Pending.erase(entry);
 }
@@ -143,5 +150,7 @@ void DnsServer::Reply(DnsQuery query, DnsResult result, std::uint32_t address)
 {
     query.Result = result;
     query.Address = result == DnsResult::Found ? address : 0;
+    std::printf("Reply [%u] %s to port %u\n", query.Id, query.Name, query.Peer.Port);
+    std::fflush(stdout);
     SendQuery(ChannelId, DnsEvent::SendDatagram, query);
 }

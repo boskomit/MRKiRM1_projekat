@@ -67,7 +67,7 @@ bool DnsAutomate::ReadQuery(DnsQuery& query)
 
 void InitDnsKernel(FSMSystem& system)
 {
-    uint32 counts[] = { 50, 50, 50, 10 };
+    uint32 counts[] = { 50, 50, 256, 10 };
     uint32 lengths[] = { 128, 256, 512, 1024 };
     LogAutomateNew::SysClearLogFlag();
     system.InitKernel(4, counts, lengths, 0, Timer100ms);

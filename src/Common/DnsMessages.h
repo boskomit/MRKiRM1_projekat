@@ -18,11 +18,13 @@ enum class DnsEvent : unsigned short
     SendDatagram,
     DatagramReceived,
     QueryTimeout,
-    ShowResult
+    ShowResult,
+    SocketInput,
+    StopChannel
 };
 
 enum class ServerRole { Local, Root };
-enum class DnsResult { Pending, Found, NameNotFound, Timeout };
+enum class DnsResult { Pending = 0, Found = 1, NameNotFound = 2, Timeout = 3 };
 
 struct Endpoint
 {

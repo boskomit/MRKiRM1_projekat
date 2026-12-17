@@ -2,11 +2,43 @@
 
 Projekat iz predmeta Međuračunarske komunikacije i računarske mreže 1.
 
-**Faza 4** — Lokalna i korijenska instanca [DnsServer](src/DnsServer/DnsServer.cpp) obrađuju upite kroz FSM kernel. Demonstracija koristi tabele iz `src/Config` i simulira transport unutar jednog procesa. UDP soketi još nisu uključeni.
+**Faza 5** — Klijenti, lokalni server i korijenski server komuniciraju preko UDP-a na istom računaru. Koriste vlastiti format poruka za simulaciju DNS-a. Za upite koristi priloženi klijent.
 
-## Provjera oba servera
+## Pokretanje preko UDP-a
 
-Otvori [DnsSimulation.sln](src/DnsSimulation.sln) i izaberi **Debug | x86** (MSVC v145, Windows SDK 10.0). Nakon **Build Solution** iz korijena repozitorijuma pokreni u PowerShellu
+Otvori [DnsSimulation.sln](src/DnsSimulation.sln), izaberi **Debug | x86** (MSVC v145, Windows SDK 10.0) i pokreni **Build Solution**. Iz korijena repozitorijuma otvori tri PowerShell terminala i pokreni po jednu komandu u svakom, ovim redom.
+
+| Terminal | Komanda | Uloga |
+|---|---|---|
+| 1 | `.\src\Debug\DnsServer.exe root` | Korijenski server na 127.0.0.1:5400 |
+| 2 | `.\src\Debug\DnsServer.exe local` | Lokalni server na 127.0.0.1:5300 |
+| 3 | `.\src\Debug\DnsClient.exe` | Interaktivni klijent na slobodnom portu |
+
+Sačekaj da oba servera ispišu `Serving UDP`. Za više klijenata ponovi treću komandu u dodatnim terminalima. Komanda `exit` ili kraj standardnog ulaza zatvara proces. Server prijavljuje kod 2 za nepoznatu ili izostavljenu ulogu, 3 za grešku učitavanja, a 4 za grešku otvaranja UDP kanala. Greška `bind` sa kodom 10048 obično znači da je port već zauzet.
+
+Za automatsku seriju upita dok serveri rade koristi jednu od komandi
+
+```powershell
+.\src\Debug\DnsClient.exe --auto
+.\src\Debug\DnsClient.exe --auto portal.test mail.test mail.test unknown.test
+```
+
+U lokalnoj konzoli posmatraj ispise `Query`, `To root`, `Cached` i `Reply`. Prvi upit za `mail.test` poslije pokretanja lokalnog servera ide korijenu. Ponovljeni upit koristi keš. Ako sada ugasiš samo korijenski server, `mail.test` ostaje dostupan, a novi upit za `files.test` završava sa `Timeout` poslije približno dvije sekunde. Kada je lokalni server nedostupan, klijent čeka približno tri sekunde.
+
+## Mrežne poruke i provjera
+
+[DnsPacket](src/Common/DnsPacket.cpp) kodira oznaku `DS` (2 bajta), verziju 1 (1 bajt), rezultat (1 bajt), ID (4 bajta), IPv4 adresu (4 bajta) i ime (1–253 ASCII bajta bez završne nule). ID i IP adresa koriste mrežni redoslijed bajtova. Vrijednosti rezultata su 0 za upit, 1 za pronađenu adresu, 2 za nepoznato ime i 3 za istek vremena. Pošiljalac se određuje iz podataka koje vrati `recvfrom`.
+
+Prijemna nit predaje datagrame automatu preko kernel poruka. Najviše 16 ulaznih datagrama može čekati obradu u kanalu. Višak se odbacuje. Lokalni server prati do 128 proslijeđenih upita i pri popunjenom kapacitetu vraća `Timeout` za dodatne upite koji zahtijevaju prosljeđivanje.
+
+Za automatsku provjeru prvo zatvori ručno pokrenute servere i koristi početne tabele iz repozitorijuma. [UdpTests.ps1](src/Tests/UdpTests.ps1) pokreće i gasi vlastite procese. Testove konfiguracija pokreni redom jer koriste iste portove.
+
+```powershell
+.\src\Tests\UdpTests.ps1 Debug
+.\src\Tests\UdpTests.ps1 Release
+```
+
+## Demonstracija servera bez mreže
 
 ```powershell
 .\src\Debug\DnsServer.exe --demo
@@ -21,12 +53,12 @@ Automatski test očekuje sadržaj tabela iz repozitorijuma. Za Release build zam
 
 ## Zasebna provjera klijenta
 
-Klijent i dalje koristi [DemoChannel](src/DnsClient/DemoChannel.cpp) sa unaprijed zadatim odgovorima.
+Opcija `--demo` koristi [DemoChannel](src/DnsClient/DemoChannel.cpp) sa unaprijed zadatim odgovorima.
 
 ```powershell
-.\src\Debug\DnsClient.exe --auto
-.\src\Debug\DnsClient.exe --auto portal.test mail.test unknown.test
-.\src\Debug\DnsClient.exe
+.\src\Debug\DnsClient.exe --demo --auto
+.\src\Debug\DnsClient.exe --demo --auto portal.test mail.test unknown.test
+.\src\Debug\DnsClient.exe --demo
 ```
 
 Bez argumenata klijent čita po jedno ime iz konzole do komande `exit` ili kraja ulaza. Opcija `--auto` izvršava zadatu listu ili četiri ugrađena primjera. Sljedeći upit se šalje nakon prethodnog rezultata. U Visual Studiju argumente unesi u **Project Properties → Debugging → Command Arguments**.
@@ -41,9 +73,7 @@ Bez argumenata klijent čita po jedno ime iz konzole do komande `exit` ili kraja
 
 Klijentski primjeri rade bez pokrenutih servera i nezavisno od sadržaja konfiguracionih fajlova. Pokreni `.\src\Tests\DnsClientTests.ps1 Debug` ili `.\src\Tests\DnsClientTests.ps1 Release` poslije odgovarajućeg builda za provjeru oba režima.
 
-Za odvojenu provjeru učitavanja tabela pokreni `.\src\Debug\DnsServer.exe local` i `.\src\Debug\DnsServer.exe root`. Server završava rad nakon inicijalizacije. Za nepoznatu ili izostavljenu ulogu vraća kod 2.
-
-- [UdpChannel](src/Common/UdpChannel.cpp) prima `StartChannel` i šalje `ChannelReady` protokolskom automatu. U ovoj fazi spremnost se odnosi samo na rad unutar kernela.
+- [UdpChannel](src/Common/UdpChannel.cpp) prima `StartChannel` i šalje `ChannelReady` protokolskom automatu. U mrežnom režimu pokreće nit za prijem datagrama.
 - [DnsClient](src/DnsClient/DnsClient.cpp) zatim šalje `ClientReady` automatu [UserAuto](src/DnsClient/UserAuto.cpp).
 - [DnsServer](src/DnsServer/DnsServer.cpp) koristi istu klasu za obje uloge. Uloga se bira pri pokretanju.
 - [DnsMessages.h](src/Common/DnsMessages.h) definiše interne događaje i predviđene ishode upita. [DnsAutomate.cpp](src/Common/DnsAutomate.cpp) povezuje automate sa jezgrom.
@@ -80,7 +110,3 @@ Server mora istovremeno opsluživati više klijenata. Jezgro upravlja promjenama
 - [Klijent](src/DnsClient/main.cpp) pokreće klijentske automate. [Server](src/DnsServer/main.cpp) bira lokalnu ili korijensku ulogu prema argumentu komandne linije.
 - [fsmSystem.cpp](src/kernel/fsmSystem.cpp) usmjerava poruke do instanci automata. [fsm.cpp](src/kernel/fsm.cpp) sadrži logiku obrade događaja u trenutnom stanju.
 - [docs](docs/) sadrži zadatak, pravila izrade, priručnik jezgra i šablon izvještaja.
-
-## Provjera ponašanja nakon implementacije
-
-Provjeriti lokalni odgovor, prosljeđivanje korijenskom serveru i ponovljeni upit bez novog prosljeđivanja. Kod istovremenih upita provjeriti da svaki klijent dobije odgovor na svoje pitanje, čak i kada odgovori stignu drugim redoslijedom.

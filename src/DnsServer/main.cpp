@@ -1,3 +1,4 @@
+#include <iostream>
 #include "DnsServer.h"
 #include "UdpChannel.h"
 #include "ServerDemo.h"
@@ -20,5 +21,18 @@ int main(int argc, char* argv[])
     if (!server.LoadTable())
         return 3;
     UdpChannel channel;
-    return RunStartup(system, server, channel);
+    const auto peer = role == ServerRole::Local ? LocalServer : RootServer;
+    if (!channel.Open(system, peer.Port))
+        return 4;
+    if (RunStartup(system, server, channel) != 0)
+        return 1;
+
+    std::thread dispatcher([&system] { system.Start(); });
+    std::cout << "Serving UDP. Type exit to stop." << std::endl;
+    std::string line;
+    while (std::getline(std::cin, line) && line != "exit")
+        std::cout << "Type exit to stop." << std::endl;
+    channel.RequestStop();
+    dispatcher.join();
+    return 0;
 }
