@@ -1,0 +1,3 @@
+# Lokalna imena
+portal.test 192.0.2.10
+lab.test 192.0.2.20

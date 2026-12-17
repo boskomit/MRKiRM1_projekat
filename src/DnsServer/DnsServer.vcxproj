@@ -26,6 +26,10 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="DnsServer.cpp" />
     <ClInclude Include="DnsServer.h" />
+    <ClCompile Include="DnsTable.cpp" />
+    <ClInclude Include="DnsTable.h" />
+    <None Include="..\Config\LocalDns.txt" />
+    <None Include="..\Config\RootDns.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

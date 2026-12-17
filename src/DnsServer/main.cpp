@@ -13,5 +13,7 @@ int main(int argc, char* argv[])
     ServerRole role = std::strcmp(argv[1], "local") == 0 ? ServerRole::Local : ServerRole::Root;
     FSMSystem system(2, 1);
     DnsServer server(system, role);
+    if (!server.LoadTable())
+        return 3;
     return RunStartup(system, server);
 }
